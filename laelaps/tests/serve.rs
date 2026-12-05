@@ -9,7 +9,10 @@ use std::process::{Child, Command, Stdio};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-const BIN: &str = env!("CARGO_BIN_EXE_laelaps");
+/// The binary cargo built, or `LAELAPS_BIN` when the tests were cross-built in WSL and run on Windows.
+fn bin() -> String {
+    std::env::var("LAELAPS_BIN").unwrap_or_else(|_| env!("CARGO_BIN_EXE_laelaps").to_owned())
+}
 /// The phase 0 exit test: idle memory stays under 80 MB.
 const IDLE_LIMIT: u64 = 80 * 1024 * 1024;
 
@@ -27,7 +30,7 @@ impl Drop for Running {
 
 fn start(data: &Path) -> (Running, Duration) {
     let started = Instant::now();
-    let mut child = Command::new(BIN)
+    let mut child = Command::new(bin())
         .arg("--data")
         .arg(data)
         .args(["serve", "--port", "0"])
@@ -42,7 +45,7 @@ fn start(data: &Path) -> (Running, Duration) {
 }
 
 fn allow_local(data: &Path) {
-    let out = Command::new(BIN).arg("--data").arg(data).args(["allow", "add", "127.0.0.1"]).output().unwrap();
+    let out = Command::new(bin()).arg("--data").arg(data).args(["allow", "add", "127.0.0.1"]).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
 }
 

@@ -20,10 +20,13 @@ where each captured body is a file named by its SHA-256.
 
 ## Build and test
 
-```
-cargo test
-cargo build --release
+Rust lives in WSL on this machine, so `build-windows.sh` cross-builds for Windows there (its header lists the one-time
+setup) and copies `laelaps.exe` to `target\release\` and the test executables to `target\win-tests\`. Run the tests on
+Windows, pointing them at the Windows binary:
+
+```powershell
+$env:LAELAPS_BIN = "target\win-tests\laelaps.exe"; foreach ($t in 'store','capture','serve') { & "target\win-tests\$t.exe" }
 ```
 
-`tests/serve.rs` runs the built binary and fails if it takes more than a second to start or idles above 80 MB.
-CI runs the tests on Windows and keeps `laelaps.exe` as an artifact.
+`cargo test` in WSL runs the same tests on Linux. `tests/serve.rs` runs the built binary and fails if it takes more
+than a second to start or idles above 80 MB.
