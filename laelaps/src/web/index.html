@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laelaps</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1419);--ink:light-dark(#14171c,#e8ecf1);--mut:light-dark(#555e6b,#9ba6b3);--line:light-dark(#d5dae1,#2b333d);--panel:light-dark(#f2f4f7,#161d25);--blue:light-dark(#1446a0,#86adff);--sig:light-dark(#d4470f,#ff7f4a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{background:light-dark(#0f2f6b,#0b1f47);color:#fff;padding:20px max(4vw,16px)}
+header h1{margin:0;font-size:28px;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:#dfe7f7}
+main{padding:20px max(4vw,16px);max-width:1200px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:24px}
+.figs div{border-top:2px solid var(--blue);padding-top:6px;color:var(--mut);font-size:14px}
+.figs b{display:block;color:var(--ink);font-size:24px;font-variant-numeric:tabular-nums}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+input{flex:1 1 24em;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:10px 18px;border:0;border-radius:6px;background:var(--sig);color:#fff;font-weight:700;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#msg{min-height:1.5em;color:var(--mut);margin:0 0 20px}
+h2{font-size:20px;margin:24px 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+td.hash{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut)}
+</style>
+</head>
+<body>
+<header><h1>Laelaps</h1><p>Local OSINT workbench. Phase 0: capture public pages as evidence.</p></header>
+<main>
+<div class="figs">
+<div><b id="rss">…</b>Memory in use</div>
+<div><b id="captures">…</b>Captures</div>
+<div><b id="queued">…</b>Jobs waiting</div>
+<div><b id="failed">…</b>Jobs failed</div>
+</div>
+<form id="cap">
+<input id="url" type="url" required placeholder="https://… a page on an allowed host" aria-label="URL to capture">
+<button type="submit">Capture</button>
+</form>
+<p id="msg" role="status"></p>
+<h2>Captures</h2>
+<div class="scroll"><table><thead><tr><th>Fetched (UTC)</th><th>URL</th><th>SHA-256</th><th class="n">Bytes</th></tr></thead><tbody id="caps"></tbody></table></div>
+<h2>Audit log</h2>
+<div class="scroll"><table><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Detail</th></tr></thead><tbody id="audit"></tbody></table></div>
+<h2>Allowed hosts</h2>
+<p id="hosts" class="empty"></p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

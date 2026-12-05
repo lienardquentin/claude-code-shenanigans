@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laelaps plan</title>
+<style>
+/* VOICE work: a design plan for one engineer-owner, dense and ordered
+   IDEA a survey sheet from a map room: one boundary line (your PC) everything happens inside
+   PICTURE the single laelaps.exe process, from public sources to the browser, drawn inside that boundary
+   COLOUR white ground, near-black ink, survey blue lead, signal orange for what matters
+   TYPE system UI stack only (no remote fonts, by the local-only rule)
+   LAYOUT blue title band with the ask, full-width diagram beneath; sections stack as bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#14171c,#e8ecf1);--mut:light-dark(#555e6b,#9ba6b3);--line:light-dark(#d5dae1,#2b333d);--panel:light-dark(#f2f4f7,#161d25);--blue:light-dark(#1446a0,#86adff);--sig:light-dark(#d4470f,#ff7f4a);--water:light-dark(#e2ebf7,#13233a);--band:light-dark(#0f2f6b,#0b1f47)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-bottom:28px}
+.top h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+.top p{max-width:68ch;margin:0 0 10px;font-size:17px;color:#dfe7f7}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:22px}
+.facts div{border-top:2px solid #ffffff55;padding-top:8px;font-size:15px;color:#dfe7f7}
+.facts b{display:block;color:#fff;font-size:20px;line-height:1.2}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:2px solid var(--blue)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 6px}
+.lede{max-width:72ch;color:var(--mut);margin:0 0 18px}
+pre,.scroll{overflow-x:auto}
+figure{margin:0}
+figcaption{color:var(--mut);font-size:14px;margin-top:8px;max-width:80ch}
+.dia{min-width:900px}
+.dia svg{display:block;width:100%;height:auto;color:var(--ink)}
+.wf svg{display:block;width:100%;height:auto;color:var(--ink);min-width:620px}
+svg text{font-family:inherit}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card p{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin:1px 2px 1px 0;white-space:nowrap}
+.tag.g{border-color:var(--blue);color:var(--blue)}
+.tag.t{border-color:var(--sig);color:var(--sig)}
+.tag.p{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.ram{display:grid;gap:10px;margin:8px 0 6px}
+.rr{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 6.5em;gap:12px;align-items:center}
+.rt{height:22px;background:var(--panel);border-radius:4px;position:relative;overflow:hidden}
+.rt i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.rt i.o{background:var(--sig)}
+.rv{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.road{display:grid;gap:10px}
+.ph{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:16px;align-items:start;border-top:1px solid var(--line);padding-top:12px}
+.ph h3{margin:0}
+.ph .wk{color:var(--mut);font-size:14px}
+.bar{position:relative;height:10px;background:var(--panel);border-radius:5px;margin:8px 0 10px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:5px}
+.ph.cur .bar i{background:var(--sig)}
+.ph ul{margin:0;padding-left:1.1em}
+.ph li{margin:2px 0}
+.exit{font-size:15px;margin-top:6px}
+.exit b{color:var(--sig)}
+ol.dec{padding-left:1.2em;max-width:80ch}
+ol.dec li{margin:8px 0}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.ph{grid-template-columns:1fr;gap:4px}.rr{grid-template-columns:minmax(0,1fr) 6em}.rt{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top"><div class="in">
+<h1>Laelaps: one small Windows program that geolocates events and traces rumors to their first appearance</h1>
+<p>Revised plan, after your answers: no GPU, as little RAM as possible, native Windows, my pick of sources, a name from mythology. Laelaps is the hound of Greek myth that always caught what it hunted, which is the job here.</p>
+<p>The whole app is a single <code>laelaps.exe</code>, about 60 MB of RAM when idle, with no Docker, database server or Python. It runs on the CPU, works offline once its data is downloaded, and sends nothing to hosted AI.</p>
+<div class="facts">
+<div><b>1 process</b>Rust, one file to run, UI in your browser</div>
+<div><b>~60 MB idle</b>Target, checked by an automatic test</div>
+<div><b>CPU only</b>Fingerprints first, small models on demand</div>
+<div><b>13 sources</b>All public and free; 7 in phase 1</div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#arch">Architecture</a><a href="#ram">RAM budget</a><a href="#sources">Data sources</a><a href="#geo">Geolocation</a><a href="#trace">Origin tracing</a><a href="#screens">Screens</a><a href="#stack">Stack</a><a href="#roadmap">Roadmap</a><a href="#ethics">Guardrails</a><a href="#decide">Next</a>
+</nav>
+
+<section class="band" id="arch"><div class="in">
+<h2>Everything is one process on your PC; heavy tools only run when a job needs them</h2>
+<p class="lede">Fetchers pull public items into a job table, a small pool of worker threads fingerprints them, and the results land in one SQLite file. The two engines read that file and a local web server shows them in your browser.</p>
+<figure>
+<div class="scroll"><div class="dia">
+<svg viewBox="0 0 1240 560" role="img" aria-label="Public sources feed one laelaps.exe process: fetchers, a job table, a worker pool, one SQLite file, the geolocation and origin engines and a local web server, viewed in the browser. Heavy tools start only on demand.">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--sig)"/></marker>
+</defs>
+<rect x="222" y="16" width="1004" height="528" rx="16" fill="var(--water)" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="10 6"/>
+<text x="240" y="40" font-size="14" font-weight="700" fill="var(--blue)">Your Windows PC. Only fetches of public data cross this line.</text>
+<g font-size="14"><text x="20" y="40" font-weight="700">Public sources</text><g id="src"></g></g>
+<g id="rest" font-size="14"></g>
+</svg>
+</div></div>
+<figcaption>Orange marks the two engines the project exists for. The dashed boxes are not running most of the time: they start for one job and exit, so their memory comes back.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="ram" style="background:var(--panel)"><div class="in">
+<div class="grid2">
+<div>
+<h2>RAM stays under 150 MB in daily use and only grows during a heavy job</h2>
+<p class="lede">Targets for <code>laelaps.exe</code> itself, to be measured and enforced by a test from phase 0. The browser tab showing the UI is extra, usually 100 to 200 MB in Edge.</p>
+<div class="ram" id="ramRows"></div>
+<p class="small">Estimates from typical sizes of these components, not measurements yet.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">How it stays small</h3>
+<ul id="opt" style="margin:0;padding-left:1.1em"></ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="sources"><div class="in">
+<h2>Thirteen public sources, chosen for value per byte</h2>
+<p class="lede">Picked because they are free, legal to collect, light to fetch, and each covers something the others miss. <span class="tag p">Phase 1</span> marks the seven to start with. Tags show what each feeds: <span class="tag g">Geo</span> geolocation, <span class="tag t">Trace</span> origin tracing.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Source</th><th>Why it is worth it</th><th>How it is collected, lightly</th><th>Feeds</th><th>Care needed</th></tr></thead>
+<tbody id="srcRows"></tbody>
+</table></div>
+<p class="small">Left out on purpose: X/Twitter (no free API), private groups and paywalled sites, anything bought or leaked. Considered for later: OpenSky flight positions, ship AIS feeds, ACLED conflict data (free registration, strict reuse terms). Fact-check lookups that would send your claim text to a hosted search are not used.</p>
+</div></section>
+
+<section class="band" id="geo" style="background:var(--panel)"><div class="in">
+<div class="grid2">
+<div>
+<h2>Geolocation narrows a place from many cheap clues, then a person confirms it</h2>
+<p class="lede">No single model knows where a photo was taken. The engine turns each clue into a region on the map and ranks the places where regions overlap. The cheap clues run first; the costly ones only if needed.</p>
+<ol>
+<li><b>Metadata.</b> EXIF GPS and time, read natively. Often stripped by social media, always checked first.</li>
+<li><b>Place names.</b> Captions, OCR of signs (Windows' built-in OCR, no extra memory) and transcripts, matched against a GeoNames gazetteer in many languages.</li>
+<li><b>Script and language.</b> The writing system and language narrow the country.</li>
+<li><b>Satellite fire and quake detections.</b> A claimed explosion or fire is checked against NASA FIRMS hotspots and USGS events near the claimed place and time.</li>
+<li><b>Landmarks and layout.</b> Candidates are checked against OpenStreetMap features from a regional extract, downloaded once.</li>
+<li><b>Sun and shadow.</b> Shadow angle plus claimed time gives a band of possible places, or tests a claimed date.</li>
+<li><b>Visual place model.</b> A small CLIP-based model, loaded only when you ask, gives a coarse guess from the image alone.</li>
+<li><b>Satellite compare.</b> Sentinel-2 before and after the date, reading only the small window needed.</li>
+</ol>
+</div>
+<div class="card">
+<h3 style="margin-top:0">What comes out</h3>
+<p>A ranked list of candidate places, each with its confidence, the clues for it, and the clues against it. You confirm, adjust or reject. Only a confirmed place becomes the event's location; the reasoning stays in the record.</p>
+<h3>Events, not only images</h3>
+<p>Items about the same happening (near in place and time, similar text or media) merge into one event with a location, a time window and its evidence. That is what the map shows.</p>
+<h3>Honest limits</h3>
+<p>Without a GPU the visual model is the coarse, small one. Indoor shots, close crops and generic landscapes often stay at country or region level, and the screen says so.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="trace"><div class="in">
+<div class="grid2">
+<div>
+<h2>Origin tracing finds the earliest copy we can prove, not a guessed author</h2>
+<p class="lede">A rumor spreads as copies that drift: reworded text, cropped images, re-uploaded videos. The tracer groups those copies, orders them in time and draws how they spread, almost entirely with fingerprints that cost microseconds and kilobytes.</p>
+<ol>
+<li><b>Find the claim.</b> Sentences with a place, an event word and a number or actor become claim candidates; no large model needed.</li>
+<li><b>Find its relatives.</b> MinHash catches near-copies; static multilingual word vectors catch rewordings and translations; dHash and PDQ catch the same image or video frame, even cropped.</li>
+<li><b>Order by first seen.</b> Each copy keeps its platform time, our collection time and any Wayback Machine snapshot.</li>
+<li><b>Draw the cascade.</b> Reposts, forwards, quotes and shared links are solid edges; similarity-only matches are dashed, with their score.</li>
+<li><b>Show the mutations.</b> Variants are diffed so you see when "a fire near the port" became "an attack on the port".</li>
+<li><b>Place the spread</b> on the map, by language and region.</li>
+<li><b>Match fact-checks</b> harvested from fact-checkers' own pages.</li>
+</ol>
+</div>
+<div class="card">
+<h3 style="margin-top:0">What it will and won't claim</h3>
+<p><b>Will:</b> "The earliest copy found was posted at 03:12 UTC by this public channel; 14 later copies descend from it, 3 changed the claim."</p>
+<p><b>Won't:</b> name the person behind an account, or call an account the creator when an earlier unseen copy may exist. It always says "earliest found" and how wide the search was.</p>
+<h3>Evidence that holds up</h3>
+<p>Every captured page, image and video is stored by its SHA-256 hash with when and where it was fetched, plus an archive link where one exists. A case exports as a report with that chain of custody.</p>
+<h3>Optional summaries</h3>
+<p>A small local language model (about 1.5B parameters, around 1 GB of RAM while running) can write case summaries. It is off by default and never needed for tracing.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="screens" style="background:var(--panel)"><div class="in">
+<h2>Three screens carry the work: the map, the geolocation bench and the rumor trace</h2>
+<p class="lede">Wireframes, not visual design. Content shown is invented sample data.</p>
+<h3>1. Situation map: what is happening, where, and how sure we are</h3>
+<figure class="wf"><div class="scroll"><svg viewBox="0 0 900 470" role="img" aria-label="Situation map wireframe: search bar on top, live feed on the left, map with event pins in the middle, event details on the right, timeline with a histogram at the bottom." id="wf1"></svg></div>
+<figcaption>Pins are events, not posts. Solid pins have a confirmed location; hollow ones are estimated. Dragging the timeline replays how events appeared. The basemap is an offline file on disk.</figcaption></figure>
+<h3>2. Geolocation bench: one image or video frame against the map</h3>
+<figure class="wf"><div class="scroll"><svg viewBox="0 0 900 470" role="img" aria-label="Geolocation workbench wireframe: frame with marked clues on the left, clue checklist below it, map with three ranked candidate places on the right, confirm button." id="wf2"></svg></div>
+<figcaption>Each clue can be switched off to see how the candidates move. Confirming writes the place and the reasons to the case record.</figcaption></figure>
+<h3>3. Rumor trace: from the earliest copy found to today</h3>
+<figure class="wf"><div class="scroll"><svg viewBox="0 0 900 470" role="img" aria-label="Rumor trace wireframe: time axis on top, propagation tree from the earliest copy, variant list with changed words, fact-check match at the bottom." id="wf3"></svg></div>
+<figcaption>Solid edges are proven reposts or links; dashed edges are similarity matches with their score. Orange underlines are where the claim changed.</figcaption></figure>
+</div></section>
+
+<section class="band" id="stack"><div class="in">
+<h2>Rust and SQLite, because they give the smallest footprint on Windows</h2>
+<p class="lede">Rust matches your other tools (narsil, orcrist) and has no runtime or garbage collector to hold memory. SQLite turns the database into one file on disk instead of a server in RAM. Front-end libraries and map tiles are built into the exe, never loaded from a CDN.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Job</th><th>Choice</th><th>Why it is light</th></tr></thead>
+<tbody id="stackRows"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="roadmap" style="background:var(--panel)"><div class="in">
+<h2>Fourteen weeks in five phases, each ending in something you can use</h2>
+<p class="lede">Weeks are effort estimates for one developer working with Claude locally, not dates. Each phase ends with an exit test, and every phase keeps the RAM test green.</p>
+<div class="road" id="road"></div>
+</div></section>
+
+<section class="band" id="ethics"><div class="in">
+<h2>Guardrails are built in, not left to good intentions</h2>
+<div class="grid2">
+<ul>
+<li><b>Public data only.</b> No logins to private groups, no paywalled sites, no bought or leaked data.</li>
+<li><b>Accounts, not people.</b> It works with public accounts and channels and has no feature to link one to a real identity, home or family.</li>
+<li><b>No individual tracking.</b> Watchlists are for topics, places and public outlets, never a private person's movements.</li>
+<li><b>Respect each platform's terms and rate limits</b>, using official feeds where they exist.</li>
+</ul>
+<ul>
+<li><b>Uncertainty is visible.</b> Every location and origin shows its confidence and "earliest found", never a bare verdict.</li>
+<li><b>Audit log.</b> Every query, capture and confirmation is logged locally.</li>
+<li><b>Retention.</b> Raw items expire after 14 days unless saved into a case.</li>
+<li><b>Local means local.</b> No telemetry, no hosted AI, no remote fonts or scripts; all outbound traffic goes through one allow-listed fetcher, and the server listens on 127.0.0.1 only.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--panel)"><div class="in">
+<h2>Ready to start phase 0 once you approve this version</h2>
+<ol class="dec">
+<li><b>Approve the plan.</b> Phase 0 then builds the skeleton in a new <code>laelaps/</code> folder in this repo.</li>
+<li><b>One free key, later.</b> NASA FIRMS needs a free map key you register for yourself; it is only needed in phase 2.</li>
+<li><b>Name.</b> Laelaps is my pick. Alternatives from the same brief: Argos (Odysseus' dog, and Argus the hundred-eyed watcher) or Garmr (the Norse hound).</li>
+</ol>
+<p class="small">Plan revised 5 December 2026. Nothing is built yet.</p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S='currentColor';
+const box=(x,y,w,h,t,sub,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.fill||'var(--bg)'}" stroke="${o.st||S}" stroke-width="${o.sw||1.4}"${o.dash?' stroke-dasharray="5 4"':''}/>`+
+ `<text x="${x+10}" y="${y+(sub?22:h/2+5)}" font-weight="700" font-size="14" fill="${o.tc||S}">${esc(t)}</text>`+
+ (sub?`<text x="${x+10}" y="${y+40}" font-size="12" fill="var(--mut)">${esc(sub)}</text>`:'');
+const ln=(x1,y1,x2,y2,o={})=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c||S}" stroke-width="${o.w||1.4}"${o.dash?' stroke-dasharray="5 4"':''}${o.m===false?'':` marker-end="url(#${o.c?'ars':'ar'})"`}/>`;
+const lbl=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" font-size="12" text-anchor="${a}" fill="var(--mut)" style="paint-order:stroke;stroke:var(--water);stroke-width:5px">${esc(t)}</text>`;
+
+/* architecture */
+const src=[['GDELT, news RSS','events every 15 min'],['Bluesky, Mastodon','public posts, streamed'],['Telegram','public channel pages'],['Video','YouTube RSS, yt-dlp'],['Satellite signals','FIRMS fires, USGS quakes'],['Archives, fact-checks','Wayback, ClaimReview'],['Geo data','GeoNames, OSM, Sentinel-2']];
+let a='';
+src.forEach((s,i)=>{const y=58+i*66;a+=box(20,y,170,52,s[0],s[1]);a+=ln(190,y+26,268,240)});
+document.getElementById('src').innerHTML=a;
+let r='';
+r+=`<rect x="250" y="56" width="842" height="366" rx="12" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+r+=`<text x="262" y="78" font-size="13" font-weight="700" fill="var(--blue)">laelaps.exe: one process, ~60 MB idle</text>`;
+r+=box(270,200,150,80,'Fetchers','async, polite rates');
+r+=`<text x="280" y="264" font-size="12" fill="var(--mut)">dedupe on arrival</text>`;
+r+=ln(420,240,438,240);
+r+=box(440,210,120,60,'Job table','inside SQLite');
+r+=ln(560,240,572,240,{m:false});r+=ln(572,118,572,358,{m:false});
+const wk=[['Language & places','whatlang, gazetteer'],['Text fingerprints','MinHash, word vectors'],['Image fingerprints','dHash, PDQ'],['Text in images','Windows built-in OCR']];
+wk.forEach((w,i)=>{const y=90+i*80;r+=ln(572,y+28,584,y+28);r+=box(586,y,176,56,w[0],w[1]);r+=ln(762,y+28,780,y+28)});
+r+=lbl(674,86,'worker threads: cores minus one');
+r+=`<rect x="782" y="90" width="118" height="296" rx="8" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>`;
+r+=`<text x="792" y="114" font-weight="700" font-size="14">SQLite file</text>`;
+['full-text index','place index','vectors (int8)','gazetteer','cases, audit'].forEach((t,i)=>{r+=`<text x="792" y="${146+i*26}" font-size="12" fill="var(--mut)">${t}</text>`});
+r+=ln(900,125,918,125);r+=box(920,92,156,64,'Geolocation','clues to places',{st:'var(--sig)',sw:2.5,tc:'var(--sig)'});
+r+=ln(900,225,918,225);r+=box(920,192,156,64,'Origin tracer','copies to cascade',{st:'var(--sig)',sw:2.5,tc:'var(--sig)'});
+r+=`<polyline points="1076,124 1084,124 1084,312 1078,312" fill="none" stroke="var(--sig)" stroke-width="1.6" marker-end="url(#ars)"/>`;
+r+=`<polyline points="1076,224 1084,224" fill="none" stroke="var(--sig)" stroke-width="1.6"/>`;
+r+=ln(900,330,918,330);r+=box(920,296,156,60,'Web server','127.0.0.1 only');
+r+=ln(1076,340,1104,340);r+=box(1106,300,108,70,'Browser','Edge, the UI',{fill:'var(--panel)'});
+r+=ln(841,386,841,446,{dash:true});r+=lbl(900,420,'files by hash');
+r+=box(782,448,230,62,'Evidence folder','pages, images, video by SHA-256',{fill:'var(--panel)'});
+r+=ln(674,410,674,446,{dash:true});r+=lbl(720,434,'only when needed','start');
+r+=box(270,448,490,62,'On-demand helpers: start, do one job, exit','yt-dlp, ffmpeg, whisper.cpp tiny, CLIP int8, optional 1.5B model',{dash:true});
+r+=`<text x="20" y="557" font-size="12" fill="var(--mut)">No hosted AI. No Docker, no database server, no GPU.</text>`;
+document.getElementById('rest').innerHTML=r;
+
+/* RAM */
+const ram=[['Idle, UI open',60,0],['Collecting from 7 sources',120,0],['Tracing a rumor (fingerprints)',140,0],['Geolocating an image, CLIP loaded',380,1],['Transcribing a video (separate process)',290,1],['Optional summaries, 1.5B model',1200,1]];
+const mx=1200;
+document.getElementById('ramRows').innerHTML=ram.map(x=>`<div class="rr"><div>${esc(x[0])}</div><div class="rt"><i class="${x[2]?'o':''}" style="width:${Math.max(2,x[1]/mx*100)}%"></i></div><div class="rv">${x[1]>=1000?'~'+(x[1]/1000).toFixed(1)+' GB':'~'+x[1]+' MB'}</div></div>`).join('');
+const opt=['One Rust process: no Docker, no Postgres, no Redis, no Python runtime.','SQLite in WAL mode with an 8 MB page cache: data lives on disk, not in RAM.','Streaming everywhere: feeds and GDELT zips are parsed as they arrive, never loaded whole.','Bounded queues and a thread pool capped at cores minus one: back-pressure instead of buffering.','Fingerprints before models: MinHash, dHash, PDQ and gazetteer matching cost microseconds and kilobytes.','Small vectors: 256 numbers per item stored as bytes, and the word-vector table is memory-mapped so only words in use take RAM.','Models load on first use and are freed after 2 minutes idle; transcription and video run as short child processes.','Reuse what Windows has: built-in OCR, and the browser you already run as the UI.','Satellite and map data read by byte range: only the window you look at is fetched or read.','Raw items expire after 14 days unless saved into a case, so the file stays small.'];
+document.getElementById('opt').innerHTML=opt.map(o=>`<li>${esc(o)}</li>`).join('');
+
+/* sources */
+const rows=[
+['GDELT 2.0 events and GKG','Worldwide events from news, already geocoded, every 15 minutes','Small zipped CSVs streamed every 15 min','Geo Trace','Machine-coded and noisy: a lead, not a fact',1],
+['Outlet RSS, GDACS, ReliefWeb','Original reporting and official disaster alerts with times','RSS/Atom polling with conditional requests','Geo Trace','Link to originals, do not republish',1],
+['Bluesky (Jetstream)','The most open large social network: posts, reposts, quotes, images','Jetstream stream with zstd compression, filtered by keyword and place','Trace Geo','Honour deletions',1],
+['Telegram public channels','Where many conflict and crisis rumors start','Public t.me/s channel pages, no account needed','Trace Geo','Public channels only, never private groups',1],
+['Mastodon','Public posts across many servers, often early in Europe','Public hashtag streams','Trace','Skip servers that opt out of indexing',1],
+['NASA FIRMS','Satellite-detected fires within hours: checks claimed fires and explosions','Small CSV by area and day','Geo','Free map key; 375 m pixels, not every blast shows',1],
+['USGS earthquake feeds','Seismic events worldwide: checks claimed quakes and large blasts','GeoJSON feeds, a few KB','Geo','Small blasts are not detected',1],
+['YouTube and video sites','Eyewitness video with upload times','Channel RSS; yt-dlp and ffmpeg only on demand','Geo Trace','Keep for analysis only',0],
+['Reddit','Discussion threads where rumors are relayed','Subreddit RSS feeds','Trace','Volume limits; RSS gives recent posts only',0],
+['Wayback Machine','Proof a page existed at a given time','CDX lookups and save requests','Trace','Polite rate limits',0],
+['Fact-checkers','Published verdicts to match claims against','ClaimReview markup from their own sites','Trace','Credit the fact-checker',0],
+['GeoNames, OpenStreetMap','Place names in many languages; roads, buildings, landmarks','GeoNames dump once; OSM regional extracts from Geofabrik when a region is needed','Geo','ODbL and CC-BY attribution',0],
+['Sentinel-2 (Earth Search)','10 m satellite images every few days, before and after','Cloud-optimised files on AWS, read only the window needed','Geo','Clouds often hide the scene',0]];
+document.getElementById('srcRows').innerHTML=rows.map(r=>`<tr><td><b>${esc(r[0])}</b>${r[5]?' <span class="tag p">Phase 1</span>':''}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${r[3].split(' ').map(t=>`<span class="tag ${t=='Geo'?'g':'t'}">${t}</span>`).join('')}</td><td>${esc(r[4])}</td></tr>`).join('');
+
+/* stack */
+const stack=[
+['Language','Rust, one Cargo workspace, one exe','No runtime or garbage collector; memory is freed as soon as it is unused'],
+['Concurrency','Tokio for fetching, a capped thread pool for CPU work','The "local threads": parallel on your cores, never more than you have'],
+['Storage','SQLite (bundled) with FTS5, R*Tree and sqlite-vec','One file on disk, no server; full text, places and vectors in one place'],
+['Text','whatlang for language, Aho-Corasick over GeoNames for places, MinHash, model2vec static word vectors','No neural network at runtime for text; vectors are a lookup table'],
+['Images','image_hasher (dHash), PDQ, EXIF reader','Exact and near-copy detection in microseconds'],
+['OCR','Windows.Media.Ocr through the windows crate','Built into Windows: no model to download or hold in memory'],
+['On-demand models','ONNX Runtime with CLIP ViT-B/32 int8; whisper.cpp tiny; optional llama.cpp 1.5B','Loaded only for a job, freed afterwards'],
+['Video','yt-dlp and ffmpeg as child processes','Run, extract a few keyframes, exit'],
+['Web UI','Svelte compiled to static files inside the exe, MapLibre, offline PMTiles basemap, Sigma.js','A few hundred KB of JavaScript; the map reads tiles from disk by range'],
+['Tests','Rust tests plus a RAM test that fails if idle memory passes 80 MB','Keeps the "optimise the hell out of it" promise honest']];
+document.getElementById('stackRows').innerHTML=stack.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+/* roadmap */
+const T=14;
+const ph=[
+['Phase 0: Foundations','Weeks 1 to 2',0,2,['Rust workspace producing one laelaps.exe','SQLite schema, job table, evidence folder with hashing','Allow-listed fetcher, audit log, local web server','RAM test and CI on Windows'],'laelaps.exe starts in under a second, idles under 80 MB, and captures a URL with its hash and fetch time.'],
+['Phase 1: Collect and search','Weeks 3 to 5',2,5,['Fetchers for the 7 phase-1 sources','Language, places, fingerprints and near-duplicate grouping','Search screen and first situation map with offline basemap'],'search "port fire" and see grouped results from three sources on the map, under 150 MB.'],
+['Phase 2: Geolocation','Weeks 6 to 8',5,8,['EXIF, Windows OCR, gazetteer geocoding','FIRMS and USGS cross-checks, OSM extracts, sun and shadow','On-demand CLIP place model, Sentinel-2 compare','Geolocation bench and event merging'],'on 30 already-solved public cases, the right place is in the top 3 for most.'],
+['Phase 3: Origin tracing','Weeks 9 to 11',8,11,['Claim candidates and variant grouping','Image and video-frame copy detection','Cascade graph, variant diff, Wayback first-seen, fact-check matching'],'on 10 debunked rumors with known origins, the tracer finds that origin or an earlier copy.'],
+['Phase 4: Cases and polish','Weeks 12 to 14',11,14,['Cases, notes, report export with chain of custody','Topic and place watchlists with Windows notifications','Retention jobs, guardrail review, memory profiling pass'],'a case goes from first alert to exported report without leaving the app.']];
+document.getElementById('road').innerHTML=ph.map((p,i)=>`<div class="ph${i==0?' cur':''}"><div><h3>${esc(p[0])}</h3><div class="wk">${esc(p[1])}</div><div class="bar" aria-hidden="true"><i style="left:${p[2]/T*100}%;width:${(p[3]-p[2])/T*100}%"></i></div></div><div><ul>${p[4].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="exit"><b>Exit test:</b> ${esc(p[5])}</div></div></div>`).join('');
+
+/* wireframes */
+const fr=(x,y,w,h,f='none',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="currentColor" stroke-opacity=".45" ${o}/>`;
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||13}" ${o.b?'font-weight="700"':''} fill="${o.c||'currentColor'}" ${o.a?`text-anchor="${o.a}"`:''}>${esc(t)}</text>`;
+const pill=(x,y,t,c='var(--mut)')=>`<rect x="${x}" y="${y-13}" width="${t.length*7+14}" height="19" rx="9" fill="none" stroke="${c}"/>`+tx(x+7,y+1,t,{s:12,c});
+
+let w1=fr(1,1,898,468,'var(--bg)');
+w1+=fr(14,14,600,34)+tx(26,36,'Search a claim, place, hashtag or URL',{c:'var(--mut)'})+fr(624,14,130,34,'var(--panel)')+tx(636,36,'Last 24 hours')+fr(764,14,122,34,'var(--panel)')+tx(776,36,'Watchlists (3)');
+w1+=fr(14,60,210,320,'var(--panel)')+tx(26,82,'Live feed',{b:1});
+const feed=[['Explosion reported near port','Telegram · 4 min','Odesa?'],['Video: smoke over refinery','Bluesky · 9 min','est. region'],['FIRMS hotspot near port','Satellite · 18 min','confirmed'],['Same video, new caption','Telegram · 26 min','copy ×6']];
+feed.forEach((f,i)=>{const y=96+i*70;w1+=fr(24,y,190,60,'var(--bg)')+tx(32,y+20,f[0],{s:12,b:1})+tx(32,y+38,f[1],{s:12,c:'var(--mut)'})+pill(32,y+54,f[2])});
+w1+=fr(236,60,440,320,'var(--water)');
+w1+=`<path d="M236 230 Q330 200 420 240 T676 210 L676 380 L236 380Z" fill="var(--panel)" opacity=".9"/>`;
+[[330,170,1],[470,150,1],[520,190,0],[600,130,0],[400,280,1]].forEach(p=>{w1+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${p[2]?'var(--sig)':'var(--bg)'}" stroke="var(--sig)" stroke-width="2.5"/>`});
+w1+=`<circle cx="470" cy="150" r="26" fill="none" stroke="var(--sig)" stroke-dasharray="4 3"/>`+tx(500,128,'Port fire · 14 items',{s:12,b:1});
+w1+=fr(688,60,198,320,'var(--panel)')+tx(700,82,'Event',{b:1})+tx(700,106,'Fire at port, 03:10 UTC',{s:12})+tx(700,126,'Location: confirmed',{s:12,c:'var(--sig)'})+tx(700,146,'Sources: 14 · Languages: 3',{s:12,c:'var(--mut)'});
+w1+=fr(700,162,174,80,'var(--bg)')+tx(712,206,'media thumbnails',{s:12,c:'var(--mut)'})+fr(700,256,174,32,'var(--bg)')+tx(712,277,'Open geolocation bench',{s:12})+fr(700,296,174,32,'var(--bg)')+tx(712,317,'Trace this claim',{s:12})+fr(700,336,174,32,'var(--bg)')+tx(712,357,'Add to case',{s:12});
+w1+=fr(14,392,872,64,'var(--panel)');
+for(let i=0;i<48;i++){const h=6+Math.round(30*Math.abs(Math.sin(i*.7)*Math.cos(i*.23)));w1+=`<rect x="${30+i*17}" y="${446-h}" width="11" height="${h}" fill="${i>38?'var(--sig)':'var(--blue)'}" opacity=".7"/>`}
+w1+=`<line x1="700" y1="396" x2="700" y2="452" stroke="var(--sig)" stroke-width="2.5"/>`+tx(706,408,'now',{s:12,c:'var(--sig)'});
+document.getElementById('wf1').innerHTML=w1;
+
+let w2=fr(1,1,898,468,'var(--bg)');
+w2+=tx(16,32,'Video frame 00:41 · "Smoke over refinery"',{b:1});
+w2+=fr(14,44,430,250,'var(--panel)');
+w2+=`<path d="M14 220 L120 170 L200 190 L290 140 L444 180 L444 294 L14 294Z" fill="currentColor" opacity=".08"/><rect x="300" y="90" width="22" height="70" fill="currentColor" opacity=".15"/><path d="M311 90 C290 60 330 40 300 14" stroke="var(--mut)" stroke-width="10" fill="none" opacity=".4"/>`;
+w2+=`<rect x="60" y="190" width="90" height="34" fill="none" stroke="var(--sig)" stroke-width="2"/>`+tx(60,240,'sign: Cyrillic',{s:12,c:'var(--sig)'});
+w2+=`<rect x="292" y="84" width="40" height="80" fill="none" stroke="var(--sig)" stroke-width="2"/>`+tx(338,100,'stack ×2',{s:12,c:'var(--sig)'});
+w2+=`<line x1="200" y1="260" x2="250" y2="285" stroke="var(--sig)" stroke-width="2"/>`+tx(256,288,'shadow 38°',{s:12,c:'var(--sig)'});
+w2+=tx(16,320,'Clues',{b:1});
+['Caption names "port"','Cyrillic sign: Ukrainian spelling','Two stacks + coastline (OSM)','FIRMS hotspot 03:20 UTC, 1.8 km','Shadow 38° at 07:20 local'].forEach((c,i)=>{const y=340+i*24;w2+=`<rect x="16" y="${y-12}" width="14" height="14" rx="3" fill="var(--blue)"/>`+tx(38,y,c,{s:12})});
+w2+=fr(456,44,430,330,'var(--water)');
+w2+=`<path d="M456 260 Q560 230 640 270 T886 250 L886 374 L456 374Z" fill="var(--panel)"/>`;
+[[600,240,46,'A 71%',1],[740,300,30,'B 18%',0],[520,320,22,'C 6%',0]].forEach(c=>{w2+=`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${c[4]?'var(--sig)':'none'}" fill-opacity=".18" stroke="var(--sig)" stroke-width="${c[4]?2.5:1.5}"/>`+tx(c[0],c[1]+5,c[3],{s:13,b:1,a:'middle'})});
+w2+=fr(468,56,150,30,'var(--bg)')+tx(478,76,'Satellite: before/after',{s:12});
+w2+=tx(456,398,'A: oil terminal, 2.1 km from claimed site',{s:13,b:1})+tx(456,418,'Supports: 5 clues · Against: none',{s:12,c:'var(--mut)'});
+w2+=`<rect x="456" y="428" width="160" height="32" rx="6" fill="var(--sig)"/>`+tx(536,449,'Confirm A',{s:13,b:1,a:'middle',c:'#fff'})+fr(626,428,120,32)+tx(686,449,'Adjust pin',{s:13,a:'middle'})+fr(756,428,130,32)+tx(821,449,'Not enough',{s:13,a:'middle'});
+document.getElementById('wf2').innerHTML=w2;
+
+let w3=fr(1,1,898,468,'var(--bg)');
+w3+=tx(16,30,'Claim: "Attack on the port, many dead"',{b:1})+tx(16,50,'34 copies · 4 platforms · 5 languages · searched 6 hours before first copy',{s:12,c:'var(--mut)'});
+w3+=`<line x1="16" y1="74" x2="580" y2="74" stroke="currentColor" stroke-opacity=".5"/>`;
+['03:00','04:00','05:00','06:00','07:00'].forEach((t,i)=>{const x=40+i*130;w3+=`<line x1="${x}" y1="70" x2="${x}" y2="78" stroke="currentColor"/>`+tx(x,94,t,{s:12,a:'middle',c:'var(--mut)'})});
+const N=[[64,200],[200,140],[200,250],[330,110],[330,180],[330,280],[460,130],[460,230],[460,330],[540,300]];
+const E=[[0,1,0],[0,2,0],[1,3,0],[1,4,1],[2,5,0],[3,6,1],[4,7,0],[5,8,0],[5,9,1]];
+E.forEach(e=>{const a=N[e[0]],b=N[e[1]];w3+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" ${e[2]?'stroke-dasharray="5 4"':''}/>`});
+N.forEach((n,i)=>{w3+=`<circle cx="${n[0]}" cy="${n[1]}" r="${i?9:15}" fill="${i?(i==4||i==7?'var(--sig)':'var(--blue)'):'var(--sig)'}" stroke="var(--bg)" stroke-width="2"/>`});
+w3+=tx(30,236,'Earliest found',{s:12,b:1})+tx(30,252,'03:12 · Telegram',{s:12,c:'var(--mut)'})+tx(344,170,'changed here',{s:12,c:'var(--sig)'})+tx(372,136,'0.91 match',{s:12,c:'var(--mut)'});
+w3+=fr(600,64,286,296,'var(--panel)')+tx(612,88,'Variants',{b:1});
+[['03:12 uk','"Fire near the port"',''],['04:05 ru','"Explosion at the port"','Explosion'],['04:40 en','"Attack on the port"','Attack'],['05:30 en','"Attack, many dead"','many dead']].forEach((v,i)=>{const y=104+i*62;w3+=fr(610,y,266,52,'var(--bg)')+tx(620,y+20,v[0],{s:12,c:'var(--mut)'})+tx(620,y+40,v[1],{s:13})+(v[2]?`<rect x="${620+v[1].indexOf(v[2])*6.6}" y="${y+44}" width="${v[2].length*6.6}" height="3" fill="var(--sig)"/>`:'')});
+w3+=fr(16,380,870,76,'var(--panel)')+tx(30,404,'Fact-check match',{b:1})+tx(30,426,'"No attack; fire at fuel depot, no casualties" · regional fact-checker, 09:15 · similarity 0.88',{s:13})+tx(30,446,'Linked as evidence. Verdict stays with the analyst.',{s:12,c:'var(--mut)'});
+document.getElementById('wf3').innerHTML=w3;
+}
+</script>
+</body>
+</html>

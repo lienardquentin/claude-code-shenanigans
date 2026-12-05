@@ -1,0 +1,24 @@
+name: laelaps
+
+on:
+  push:
+    paths: ["laelaps/**", ".github/workflows/laelaps.yml"]
+  pull_request:
+    paths: ["laelaps/**", ".github/workflows/laelaps.yml"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: laelaps
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - name: Tests, including the idle-memory test on Windows
+        run: cargo +stable test --locked -- --nocapture
+      - run: cargo +stable build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laelaps-windows
+          path: laelaps/target/release/laelaps.exe
